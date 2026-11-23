@@ -29,13 +29,16 @@ export default function QuickAddForm({
     .filter((c) => c.type === "income" && (c.name || c.label) !== "Số dư tổng của ví")
     .map((c) => ({ label: c.name || c.label, emoji: c.emoji || "✨", color: c.color }));
 
+  const fallbackIncomeCategories = INCOME_CATEGORIES.filter(
+    (c) => c.label !== "Số dư tổng của ví"
+  );
+  const availableIncomes = baseIncomeCategories.length > 0 ? baseIncomeCategories : fallbackIncomeCategories;
+
   const dynamicIncomeCategories = hasInitialBalance
-    ? baseIncomeCategories.length > 0
-      ? baseIncomeCategories
-      : INCOME_CATEGORIES.filter((c) => c.label !== "Số dư tổng của ví")
+    ? availableIncomes
     : [
         { label: "Số dư tổng của ví", emoji: "🏦", color: "from-blue-500 to-indigo-600" },
-        ...(baseIncomeCategories.length > 0 ? baseIncomeCategories : INCOME_CATEGORIES),
+        ...availableIncomes,
       ];
 
   const categories =
@@ -44,6 +47,12 @@ export default function QuickAddForm({
         ? dynamicExpenseCategories
         : EXPENSE_CATEGORIES
       : dynamicIncomeCategories;
+
+  // Nếu đã có số dư ví mà state đang trỏ vào "Số dư tổng của ví", fallback về danh mục thu đầu tiên
+  const effectiveCategory =
+    hasInitialBalance && category === "Số dư tổng của ví"
+      ? availableIncomes[0]?.label || "Lương"
+      : category;
 
   // Tính toán số tiền quy đổi theo thời gian thực
   const parsedAmount = parseSmartAmount(amount);
@@ -114,7 +123,7 @@ export default function QuickAddForm({
         title: title.trim(),
         amount: numAmount,
         type,
-        category,
+        category: effectiveCategory,
         note: note.trim(),
         date,
       });
@@ -122,6 +131,7 @@ export default function QuickAddForm({
       setTitle("");
       setAmount("");
       setNote("");
+      setCategory(type === "expense" ? "Trà sữa / Cà phê" : "Lương");
       setIsOpen(false);
     } finally {
       setIsSubmitting(false);
@@ -220,12 +230,12 @@ export default function QuickAddForm({
                   setCategory("Số dư tổng của ví");
                 }}
                 className={`px-3 py-1.5 rounded-xl font-bold text-xs shadow-xs shrink-0 transition-all active:scale-95 ${
-                  category === "Số dư tổng của ví"
+                  effectiveCategory === "Số dư tổng của ví"
                     ? "bg-emerald-600 text-white shadow-emerald-600/20"
                     : "bg-blue-600 hover:bg-blue-700 text-white"
                 }`}
               >
-                {category === "Số dư tổng của ví" ? "✓ Đã chọn" : "Nhập số dư"}
+                {effectiveCategory === "Số dư tổng của ví" ? "✓ Đã chọn" : "Nhập số dư"}
               </button>
             </div>
           )}
@@ -363,7 +373,7 @@ export default function QuickAddForm({
             </div>
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
               {categories.map((c) => {
-                const isSelected = category === c.label;
+                const isSelected = effectiveCategory === c.label;
                 return (
                   <button
                     key={c.label}

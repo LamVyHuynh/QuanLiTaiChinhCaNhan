@@ -77,7 +77,6 @@ if (catCount.count === 0) {
   ];
 
   const defaultIncomes = [
-    ["Số dư tổng của ví", "income", "🏦", "from-blue-500 to-indigo-600"],
     ["Lương", "income", "💼", "from-emerald-400 to-green-600"],
     ["Làm thêm", "income", "⏳", "from-teal-400 to-emerald-600"],
     ["Thưởng", "income", "🎁", "from-amber-400 to-yellow-500"],

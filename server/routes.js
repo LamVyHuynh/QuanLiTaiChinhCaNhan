@@ -202,6 +202,14 @@ router.get("/stats", (req, res) => {
     const budgetLimit = budgetInfo ? budgetInfo.limit_amount : 0;
     const spentPercent = budgetLimit > 0 ? Math.round((totals.totalExpense / budgetLimit) * 100) : 0;
 
+    // Kiểm tra xem đã từng có giao dịch thiết lập Số Dư Tổng Của Ví chưa (toàn thời gian)
+    const initialBalanceTx = db.prepare(`
+      SELECT id FROM transactions 
+      WHERE type = 'income' AND (category = 'Số dư tổng của ví' OR title = 'Số dư tổng của ví')
+      LIMIT 1
+    `).get();
+    const hasInitialBalance = Boolean(initialBalanceTx);
+
     res.json({
       success: true,
       data: {
@@ -214,6 +222,7 @@ router.get("/stats", (req, res) => {
         categories: formattedExpenseCategories,
         expenseCategories: formattedExpenseCategories,
         incomeCategories: formattedIncomeCategories,
+        hasInitialBalance,
       },
     });
   } catch (error) {

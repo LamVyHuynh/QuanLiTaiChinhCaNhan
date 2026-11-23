@@ -34,6 +34,7 @@ export default function App() {
   });
   const [isOnline, setIsOnline] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [initialBalanceSet, setInitialBalanceSet] = useState(false);
 
   // Load danh sách giao dịch và thống kê
   const refreshData = useCallback(async (currentFilters = filters) => {
@@ -124,6 +125,12 @@ export default function App() {
 
   // Thêm giao dịch mới
   const handleAddTransaction = async (newTx) => {
+    if (
+      newTx.type === "income" &&
+      (newTx.category === "Số dư tổng của ví" || newTx.title === "Số dư tổng của ví")
+    ) {
+      setInitialBalanceSet(true);
+    }
     await api.createTransaction(newTx);
     await refreshData(filters);
   };
@@ -132,6 +139,7 @@ export default function App() {
   const handleDeleteTransaction = async (id) => {
     if (window.confirm("Bạn có chắc muốn xóa giao dịch này?")) {
       await api.deleteTransaction(id);
+      setInitialBalanceSet(false);
       await refreshData(filters);
     }
   };
@@ -163,10 +171,16 @@ export default function App() {
   };
 
   // Kiểm tra xem đã có giao dịch nhập Số Dư Tổng Của Ví chưa
-  const hasInitialBalance = transactions.some(
-    (t) =>
-      t.type === "income" &&
-      (t.category === "Số dư tổng của ví" || t.title === "Số dư tổng của ví")
+  const hasInitialBalance = Boolean(
+    initialBalanceSet ||
+      stats.hasInitialBalance ||
+      (stats.incomeCategories &&
+        stats.incomeCategories.some((c) => c.category === "Số dư tổng của ví")) ||
+      transactions.some(
+        (t) =>
+          t.type === "income" &&
+          (t.category === "Số dư tổng của ví" || t.title === "Số dư tổng của ví")
+      )
   );
 
   return (

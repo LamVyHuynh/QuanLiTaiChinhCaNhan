@@ -6,7 +6,6 @@ const BUDGET_KEY = "genz_finance_budget";
 const CATEGORIES_KEY = "genz_finance_categories";
 
 const defaultCategories = [
-  { id: 0, name: "Số dư tổng của ví", type: "income", emoji: "🏦", color: "from-blue-500 to-indigo-600" },
   { id: 1, name: "Trà sữa / Cà phê", type: "expense", emoji: "🧋", color: "from-amber-400 to-orange-500" },
   { id: 2, name: "Ăn uống", type: "expense", emoji: "🍜", color: "from-orange-400 to-rose-500" },
   { id: 3, name: "Mua sắm", type: "expense", emoji: "🛍️", color: "from-pink-400 to-rose-500" },
@@ -32,10 +31,11 @@ function getLocalCategories() {
       return defaultCategories;
     }
     const parsed = JSON.parse(raw);
-    // Đảm bảo có danh mục "Số dư tổng của ví" nếu chưa có
-    if (!parsed.some((c) => c.name === "Số dư tổng của ví")) {
-      parsed.unshift(defaultCategories[0]);
-      localStorage.setItem(CATEGORIES_KEY, JSON.stringify(parsed));
+    // Loại bỏ "Số dư tổng của ví" nếu trước đó đã lưu vào localStorage để không hiện trong danh mục thường
+    if (Array.isArray(parsed) && parsed.some((c) => (c.name || c.label) === "Số dư tổng của ví")) {
+      const cleaned = parsed.filter((c) => (c.name || c.label) !== "Số dư tổng của ví");
+      localStorage.setItem(CATEGORIES_KEY, JSON.stringify(cleaned));
+      return cleaned;
     }
     return parsed;
   } catch {
@@ -249,6 +249,13 @@ export const api = {
     const savedBudget = Number(localStorage.getItem(BUDGET_KEY)) || 4500000;
     const spentPercent = savedBudget > 0 ? Math.round((totalExpense / savedBudget) * 100) : 0;
 
+    const allTxs = getLocalTransactions();
+    const hasInitialBalance = allTxs.some(
+      (t) =>
+        t.type === "income" &&
+        (t.category === "Số dư tổng của ví" || t.title === "Số dư tổng của ví")
+    );
+
     return {
       data: {
         month: currentMonth,
@@ -260,6 +267,7 @@ export const api = {
         categories: expenseCategories,
         expenseCategories,
         incomeCategories,
+        hasInitialBalance,
       },
       isOnline: false,
     };

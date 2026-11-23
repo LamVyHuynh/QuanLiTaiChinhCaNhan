@@ -111,12 +111,54 @@ const server = app.listen(0, "127.0.0.1", async () => {
       if (
         !json.success ||
         typeof json.data.balance !== "number" ||
+        typeof json.data.hasInitialBalance !== "boolean" ||
         !Array.isArray(json.data.categories) ||
         !Array.isArray(json.data.expenseCategories) ||
         !Array.isArray(json.data.incomeCategories)
       ) {
         throw new Error("Dữ liệu thống kê không đúng format");
       }
+    });
+
+    // 6b. Test Nhập và Xóa Số Dư Tổng Của Ví (hasInitialBalance toggle)
+    await test("Kiểm tra bật/tắt hasInitialBalance khi nhập và xóa số dư tổng của ví", async () => {
+      // Dọn dẹp bất kỳ giao dịch số dư nào còn sót lại trước khi kiểm tra
+      const listRes = await fetch(`${baseUrl}/transactions?type=income`);
+      const listJson = await listRes.json();
+      if (Array.isArray(listJson.data)) {
+        for (const tx of listJson.data) {
+          if (tx.category === "Số dư tổng của ví" || tx.title === "Số dư tổng của ví") {
+            await fetch(`${baseUrl}/transactions/${tx.id}`, { method: "DELETE" });
+          }
+        }
+      }
+
+      const res1 = await fetch(`${baseUrl}/stats`);
+      const json1 = await res1.json();
+      if (json1.data.hasInitialBalance !== false) throw new Error("Ban đầu hasInitialBalance phải là false");
+
+      const postRes = await fetch(`${baseUrl}/transactions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: "Số dư tổng của ví",
+          amount: 4021000,
+          type: "income",
+          category: "Số dư tổng của ví",
+        }),
+      });
+      const postJson = await postRes.json();
+      const initId = postJson.data.id;
+
+      const res2 = await fetch(`${baseUrl}/stats`);
+      const json2 = await res2.json();
+      if (json2.data.hasInitialBalance !== true) throw new Error("Sau khi nhập hasInitialBalance phải là true");
+
+      await fetch(`${baseUrl}/transactions/${initId}`, { method: "DELETE" });
+
+      const res3 = await fetch(`${baseUrl}/stats`);
+      const json3 = await res3.json();
+      if (json3.data.hasInitialBalance !== false) throw new Error("Sau khi xóa hasInitialBalance phải quay về false");
     });
 
     // 7. Test Ngân sách
