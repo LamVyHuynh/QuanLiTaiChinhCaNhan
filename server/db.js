@@ -77,6 +77,7 @@ if (catCount.count === 0) {
   ];
 
   const defaultIncomes = [
+    ["Số dư tổng của ví", "income", "🏦", "from-blue-500 to-indigo-600"],
     ["Lương", "income", "💼", "from-emerald-400 to-green-600"],
     ["Làm thêm", "income", "⏳", "from-teal-400 to-emerald-600"],
     ["Thưởng", "income", "🎁", "from-amber-400 to-yellow-500"],
@@ -87,35 +88,6 @@ if (catCount.count === 0) {
 
   defaultExpenses.forEach(([name, type, emoji, color]) => insertCat.run(name, type, emoji, color));
   defaultIncomes.forEach(([name, type, emoji, color]) => insertCat.run(name, type, emoji, color));
-}
-
-// Seed dữ liệu mẫu nếu chưa có dữ liệu (Dành riêng cho giới trẻ / Gen Z)
-const countCheck = db.prepare("SELECT COUNT(*) as count FROM transactions").get();
-if (countCheck.count === 0) {
-  const today = new Date().toISOString().split("T")[0];
-  const yesterday = new Date(Date.now() - 86400000).toISOString().split("T")[0];
-  const threeDaysAgo = new Date(Date.now() - 3 * 86400000).toISOString().split("T")[0];
-
-  const insertTx = db.prepare(`
-    INSERT INTO transactions (title, amount, type, category, date, note)
-    VALUES (?, ?, ?, ?, ?, ?)
-  `);
-
-  insertTx.run("Lương làm thêm / Part-time", 5500000, "income", "Lương", today, "Lương tháng này");
-  insertTx.run("Trà sữa Koi Thé & Ăn vặt", 65000, "expense", "Trà sữa / Cà phê", today, "Cùng bạn bè");
-  insertTx.run("Tiền phòng trọ & Điện nước", 2200000, "expense", "Tiền trọ / Nhà", yesterday, "Tiền trọ tháng này");
-  insertTx.run("Đổ xăng xe máy", 70000, "expense", "Đi lại", yesterday, "Đầy bình xăng");
-  insertTx.run("Ăn lẩu cuối tuần cùng bạn bè", 180000, "expense", "Ăn uống", threeDaysAgo, "Đi ăn Haidilao share bill");
-  insertTx.run("Săn sale Shopee đồ decor phòng", 125000, "expense", "Mua sắm", threeDaysAgo, "Mua kệ sách nhỏ");
-  insertTx.run("Thưởng phụ cấp dự án nhỏ", 500000, "income", "Khác", threeDaysAgo, "Tiền tip dự án");
-
-  // Seed hạn mức ngân sách tháng hiện tại: 4.500.000đ
-  const currentMonth = today.slice(0, 7);
-  const insertBudget = db.prepare(`
-    INSERT OR REPLACE INTO budgets (month, limit_amount)
-    VALUES (?, ?)
-  `);
-  insertBudget.run(currentMonth, 4500000);
 }
 
 export default db;

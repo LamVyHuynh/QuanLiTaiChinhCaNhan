@@ -56,7 +56,7 @@ export default function OverviewCards({ balance, totalIncome, totalExpense }) {
               Tổng Thu Vào
             </span>
             <span className="text-sm sm:text-base font-black text-emerald-800 block truncate">
-              {showBalance ? `+${formatRawVND(totalIncome)}` : "••••"}
+              {showBalance ? (totalIncome > 0 ? `+${formatRawVND(totalIncome)}` : formatRawVND(0)) : "••••"}
             </span>
           </div>
         </div>
@@ -70,7 +70,7 @@ export default function OverviewCards({ balance, totalIncome, totalExpense }) {
               Tổng Đã Chi
             </span>
             <span className="text-sm sm:text-base font-black text-rose-800 block truncate">
-              {showBalance ? `-${formatRawVND(totalExpense)}` : "••••"}
+              {showBalance ? (totalExpense > 0 ? `-${formatRawVND(totalExpense)}` : formatRawVND(0)) : "••••"}
             </span>
           </div>
         </div>

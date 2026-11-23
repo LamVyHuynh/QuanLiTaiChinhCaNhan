@@ -32,14 +32,11 @@ const server = app.listen(0, "127.0.0.1", async () => {
       if (res.status !== 200 || data.status !== "ok") throw new Error("Health check failed");
     });
 
-    // 2. Test Lấy danh sách giao dịch ban đầu (Seed data)
-    let initialCount = 0;
+    // 2. Test Lấy danh sách giao dịch ban đầu
     await test("Lấy danh sách giao dịch GET /api/transactions", async () => {
       const res = await fetch(`${baseUrl}/transactions`);
       const json = await res.json();
       if (!json.success || !Array.isArray(json.data)) throw new Error("Không lấy được danh sách");
-      initialCount = json.data.length;
-      if (initialCount === 0) throw new Error("Dữ liệu seed ban đầu bị rỗng");
     });
 
     // 3. Test Thêm mới giao dịch thành công

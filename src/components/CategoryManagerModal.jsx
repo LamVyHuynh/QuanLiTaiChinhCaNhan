@@ -18,8 +18,10 @@ export default function CategoryManagerModal({
 
   if (!isOpen) return null;
 
-  // Lọc danh mục theo loại (Chi luôn lên đầu)
-  const filteredList = categories.filter((c) => c.type === activeType);
+  // Lọc danh mục theo loại (Chi luôn lên đầu, ẩn danh mục hệ thống "Số dư tổng của ví")
+  const filteredList = categories.filter(
+    (c) => c.type === activeType && (c.name || c.label) !== "Số dư tổng của ví"
+  );
 
   const handleStartEdit = (cat) => {
     setEditingId(cat.id);

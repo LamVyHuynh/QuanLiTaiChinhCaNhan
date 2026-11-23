@@ -162,6 +162,13 @@ export default function App() {
     await refreshData(filters);
   };
 
+  // Kiểm tra xem đã có giao dịch nhập Số Dư Tổng Của Ví chưa
+  const hasInitialBalance = transactions.some(
+    (t) =>
+      t.type === "income" &&
+      (t.category === "Số dư tổng của ví" || t.title === "Số dư tổng của ví")
+  );
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 font-sans p-4 sm:p-6 pb-20 sm:pb-8 antialiased">
       <div className="max-w-md mx-auto">
@@ -221,6 +228,7 @@ export default function App() {
               onAddTransaction={handleAddTransaction}
               allCategories={allCategories}
               onOpenCategoryManager={() => setIsCatModalOpen(true)}
+              hasInitialBalance={hasInitialBalance}
             />
             <AnalyticsChart
               expenseCategories={stats.expenseCategories || stats.categories || []}

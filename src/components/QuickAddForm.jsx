@@ -7,6 +7,7 @@ export default function QuickAddForm({
   onAddTransaction,
   allCategories = [],
   onOpenCategoryManager,
+  hasInitialBalance = false,
 }) {
   const [isOpen, setIsOpen] = useState(false);
   // Khoản chi luôn là mặc định
@@ -21,18 +22,28 @@ export default function QuickAddForm({
   const dynamicExpenseCategories = allCategories
     .filter((c) => c.type === "expense")
     .map((c) => ({ label: c.name || c.label, emoji: c.emoji || "📌", color: c.color }));
-  const dynamicIncomeCategories = allCategories
-    .filter((c) => c.type === "income")
+
+  // Xử lý danh mục thu: Nếu chưa có số dư tổng của ví, đưa "Số dư tổng của ví" lên đầu.
+  // Nếu đã có số dư tổng của ví (hasInitialBalance === true), ẨN HOÀN TOÀN "Số dư tổng của ví"!
+  const baseIncomeCategories = allCategories
+    .filter((c) => c.type === "income" && (c.name || c.label) !== "Số dư tổng của ví")
     .map((c) => ({ label: c.name || c.label, emoji: c.emoji || "✨", color: c.color }));
+
+  const dynamicIncomeCategories = hasInitialBalance
+    ? baseIncomeCategories.length > 0
+      ? baseIncomeCategories
+      : INCOME_CATEGORIES.filter((c) => c.label !== "Số dư tổng của ví")
+    : [
+        { label: "Số dư tổng của ví", emoji: "🏦", color: "from-blue-500 to-indigo-600" },
+        ...(baseIncomeCategories.length > 0 ? baseIncomeCategories : INCOME_CATEGORIES),
+      ];
 
   const categories =
     type === "expense"
       ? dynamicExpenseCategories.length > 0
         ? dynamicExpenseCategories
         : EXPENSE_CATEGORIES
-      : dynamicIncomeCategories.length > 0
-      ? dynamicIncomeCategories
-      : INCOME_CATEGORIES;
+      : dynamicIncomeCategories;
 
   // Tính toán số tiền quy đổi theo thời gian thực
   const parsedAmount = parseSmartAmount(amount);
@@ -45,10 +56,16 @@ export default function QuickAddForm({
         ? dynamicExpenseCategories.length > 0
           ? dynamicExpenseCategories
           : EXPENSE_CATEGORIES
-        : dynamicIncomeCategories.length > 0
-        ? dynamicIncomeCategories
-        : INCOME_CATEGORIES;
-    setCategory(targetCategories[0]?.label || (newType === "expense" ? "Trà sữa / Cà phê" : "Lương"));
+        : dynamicIncomeCategories;
+
+    // Nếu chuyển sang Thu và chưa có số dư ban đầu, mặc định chọn luôn "Số dư tổng của ví"
+    if (newType === "income" && !hasInitialBalance) {
+      setCategory("Số dư tổng của ví");
+      if (!title) setTitle("Số dư tổng của ví");
+    } else {
+      setCategory(targetCategories[0]?.label || (newType === "expense" ? "Trà sữa / Cà phê" : "Lương"));
+      if (title === "Số dư tổng của ví") setTitle("");
+    }
   };
 
   const handleOpenForm = (targetType) => {
@@ -179,6 +196,39 @@ export default function QuickAddForm({
               <span>Đóng</span>
             </button>
           </div>
+
+          {/* Mục nhập Số Dư Tổng Của Ví (Chỉ xuất hiện khi ở tab Khoản Thu và chưa từng nhập số dư) */}
+          {type === "income" && !hasInitialBalance && (
+            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200/90 rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-2xs">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-xs">
+                  🏦
+                </div>
+                <div>
+                  <span className="text-xs font-black text-blue-900 block">
+                    Số Dư Tổng Của Ví
+                  </span>
+                  <span className="text-[11px] text-blue-700 block">
+                    Ví hiện có 0đ. Bấm để nhập số dư ban đầu cho ví.
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setTitle("Số dư tổng của ví");
+                  setCategory("Số dư tổng của ví");
+                }}
+                className={`px-3 py-1.5 rounded-xl font-bold text-xs shadow-xs shrink-0 transition-all active:scale-95 ${
+                  category === "Số dư tổng của ví"
+                    ? "bg-emerald-600 text-white shadow-emerald-600/20"
+                    : "bg-blue-600 hover:bg-blue-700 text-white"
+                }`}
+              >
+                {category === "Số dư tổng của ví" ? "✓ Đã chọn" : "Nhập số dư"}
+              </button>
+            </div>
+          )}
 
           {/* Nhập Tên & Số tiền */}
           <div className="space-y-2.5">

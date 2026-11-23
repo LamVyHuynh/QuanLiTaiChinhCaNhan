@@ -6,6 +6,7 @@ const BUDGET_KEY = "genz_finance_budget";
 const CATEGORIES_KEY = "genz_finance_categories";
 
 const defaultCategories = [
+  { id: 0, name: "Số dư tổng của ví", type: "income", emoji: "🏦", color: "from-blue-500 to-indigo-600" },
   { id: 1, name: "Trà sữa / Cà phê", type: "expense", emoji: "🧋", color: "from-amber-400 to-orange-500" },
   { id: 2, name: "Ăn uống", type: "expense", emoji: "🍜", color: "from-orange-400 to-rose-500" },
   { id: 3, name: "Mua sắm", type: "expense", emoji: "🛍️", color: "from-pink-400 to-rose-500" },
@@ -30,7 +31,13 @@ function getLocalCategories() {
       localStorage.setItem(CATEGORIES_KEY, JSON.stringify(defaultCategories));
       return defaultCategories;
     }
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    // Đảm bảo có danh mục "Số dư tổng của ví" nếu chưa có
+    if (!parsed.some((c) => c.name === "Số dư tổng của ví")) {
+      parsed.unshift(defaultCategories[0]);
+      localStorage.setItem(CATEGORIES_KEY, JSON.stringify(parsed));
+    }
+    return parsed;
   } catch {
     return defaultCategories;
   }
@@ -44,64 +51,35 @@ function saveLocalCategories(list) {
   }
 }
 
-const defaultTransactions = [
-  {
-    id: 1,
-    title: "Lương làm thêm / Part-time",
-    amount: 5500000,
-    type: "income",
-    category: "Lương",
-    date: new Date().toISOString().split("T")[0],
-    note: "Lương tháng này",
-  },
-  {
-    id: 2,
-    title: "Trà sữa Koi Thé & Ăn vặt",
-    amount: 65000,
-    type: "expense",
-    category: "Trà sữa / Cà phê",
-    date: new Date().toISOString().split("T")[0],
-    note: "Uống với bạn thân",
-  },
-  {
-    id: 3,
-    title: "Tiền phòng trọ & Điện nước",
-    amount: 2200000,
-    type: "expense",
-    category: "Tiền trọ / Nhà",
-    date: new Date(Date.now() - 86400000).toISOString().split("T")[0],
-    note: "Tiền phòng tháng này",
-  },
-  {
-    id: 4,
-    title: "Đổ xăng xe máy",
-    amount: 70000,
-    type: "expense",
-    category: "Đi lại",
-    date: new Date(Date.now() - 86400000).toISOString().split("T")[0],
-    note: "Đầy bình xăng",
-  },
-  {
-    id: 5,
-    title: "Săn sale Shopee đồ decor phòng",
-    amount: 125000,
-    type: "expense",
-    category: "Mua sắm",
-    date: new Date(Date.now() - 2 * 86400000).toISOString().split("T")[0],
-    note: "Kệ sách mini",
-  },
-];
-
 function getLocalTransactions() {
   try {
     const raw = localStorage.getItem(FALLBACK_KEY);
     if (!raw) {
-      localStorage.setItem(FALLBACK_KEY, JSON.stringify(defaultTransactions));
-      return defaultTransactions;
+      localStorage.setItem(FALLBACK_KEY, JSON.stringify([]));
+      return [];
     }
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    // Nếu trong localStorage đang lưu các dữ liệu mẫu cũ từ trước, tự động dọn dẹp để số dư ban đầu là 0đ
+    if (
+      Array.isArray(parsed) &&
+      parsed.some((t) => t.title === "Lương làm thêm / Part-time" || t.title === "Trà sữa Koi Thé & Ăn vặt")
+    ) {
+      const cleaned = parsed.filter(
+        (t) =>
+          t.title !== "Lương làm thêm / Part-time" &&
+          t.title !== "Trà sữa Koi Thé & Ăn vặt" &&
+          t.title !== "Tiền phòng trọ & Điện nước" &&
+          t.title !== "Đổ xăng xe máy" &&
+          t.title !== "Săn sale Shopee đồ decor phòng" &&
+          t.title !== "Ăn lẩu cuối tuần cùng bạn bè" &&
+          t.title !== "Thưởng phụ cấp dự án nhỏ"
+      );
+      localStorage.setItem(FALLBACK_KEY, JSON.stringify(cleaned));
+      return cleaned;
+    }
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
-    return defaultTransactions;
+    return [];
   }
 }
 

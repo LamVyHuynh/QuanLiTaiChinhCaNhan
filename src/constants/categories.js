@@ -10,6 +10,14 @@ export const EXPENSE_CATEGORIES = [
   { label: "Khác", emoji: "📌", color: "from-slate-400 to-slate-600" },
 ];
 
+export const INITIAL_BALANCE_CATEGORY = {
+  label: "Số dư tổng của ví",
+  name: "Số dư tổng của ví",
+  emoji: "🏦",
+  color: "from-blue-500 to-indigo-600",
+  type: "income",
+};
+
 export const INCOME_CATEGORIES = [
   { label: "Lương", emoji: "💼", color: "from-emerald-400 to-green-600" },
   { label: "Làm thêm", emoji: "⏳", color: "from-teal-400 to-emerald-600" },
