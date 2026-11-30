@@ -1,6 +1,11 @@
-import { Wallet, Tag } from "lucide-react";
+import { Wallet, Tag, Repeat } from "lucide-react";
 
-export default function Header({ isOnline, onOpenCategoryManager }) {
+export default function Header({
+  isOnline,
+  onOpenCategoryManager,
+  onOpenRecurringManager,
+  recurringCount = 0,
+}) {
   return (
     <header className="mb-5 flex items-center justify-between">
       <div className="flex items-center gap-2.5">
@@ -14,7 +19,24 @@ export default function Header({ isOnline, onOpenCategoryManager }) {
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5 sm:gap-2">
+        {onOpenRecurringManager && (
+          <button
+            type="button"
+            onClick={onOpenRecurringManager}
+            className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-700 transition-colors shadow-2xs"
+            title="Quản lý giao dịch định kỳ / lặp lại tự động hàng tháng"
+          >
+            <Repeat className="w-3 h-3 text-amber-600" />
+            <span>Định Kỳ</span>
+            {recurringCount > 0 && (
+              <span className="w-4 h-4 rounded-full bg-amber-600 text-white text-[9px] flex items-center justify-center font-bold">
+                {recurringCount}
+              </span>
+            )}
+          </button>
+        )}
+
         {onOpenCategoryManager && (
           <button
             type="button"

@@ -251,6 +251,88 @@ const server = app.listen(0, "127.0.0.1", async () => {
       if (!json.success) throw new Error("Xóa danh mục thất bại");
     });
 
+    // 13. Test Giao dịch định kỳ: Lấy danh sách GET /api/recurring
+    let recurringId = null;
+    await test("Lấy danh sách giao dịch định kỳ GET /api/recurring", async () => {
+      const res = await fetch(`${baseUrl}/recurring`);
+      const json = await res.json();
+      if (!json.success || !Array.isArray(json.data)) throw new Error("Lấy danh sách định kỳ thất bại");
+    });
+
+    // 14. Test Giao dịch định kỳ: Thêm mới POST /api/recurring
+    await test("Thêm giao dịch định kỳ mới POST /api/recurring", async () => {
+      const res = await fetch(`${baseUrl}/recurring`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: "Tiền phòng trọ mùng 5",
+          amount: 2500000,
+          type: "expense",
+          category: "Tiền trọ / Nhà",
+          day_of_month: 5,
+          note: "Đóng tiền trọ định kỳ",
+        }),
+      });
+      const json = await res.json();
+      if (!json.success || !json.data || !json.data.id) {
+        throw new Error(json.message || "Thêm giao dịch định kỳ thất bại");
+      }
+      recurringId = json.data.id;
+    });
+
+    // 15. Test Giao dịch định kỳ: Cập nhật PUT /api/recurring/:id
+    await test(`Cập nhật giao dịch định kỳ PUT /api/recurring/${recurringId}`, async () => {
+      const res = await fetch(`${baseUrl}/recurring/${recurringId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          amount: 2600000,
+          note: "Đã tăng tiền điện",
+        }),
+      });
+      const json = await res.json();
+      if (!json.success || json.data.amount !== 2600000) {
+        throw new Error("Cập nhật giao dịch định kỳ thất bại");
+      }
+    });
+
+    // 16. Test Giao dịch định kỳ: Kích hoạt quét tự động POST /api/recurring/process
+    await test(`Kích hoạt tạo giao dịch định kỳ POST /api/recurring/process`, async () => {
+      const res = await fetch(`${baseUrl}/recurring/process`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ forceId: recurringId }),
+      });
+      const json = await res.json();
+      if (!json.success || !Array.isArray(json.data)) {
+        throw new Error("Xử lý giao dịch định kỳ thất bại");
+      }
+      // Dọn dẹp giao dịch được tạo ra do forceId
+      for (const tx of json.data) {
+        await fetch(`${baseUrl}/transactions/${tx.id}`, { method: "DELETE" });
+      }
+    });
+
+    // 17. Test Giao dịch định kỳ: Xóa DELETE /api/recurring/:id
+    await test(`Xóa giao dịch định kỳ DELETE /api/recurring/${recurringId}`, async () => {
+      const res = await fetch(`${baseUrl}/recurring/${recurringId}`, {
+        method: "DELETE",
+      });
+      const json = await res.json();
+      if (!json.success) throw new Error("Xóa giao dịch định kỳ thất bại");
+
+      // Dọn dẹp giao dịch tự động sinh ra trong bài test nếu có
+      const txRes = await fetch(`${baseUrl}/transactions`);
+      const txJson = await txRes.json();
+      if (Array.isArray(txJson.data)) {
+        for (const tx of txJson.data) {
+          if (tx.title === "Tiền phòng trọ mùng 5") {
+            await fetch(`${baseUrl}/transactions/${tx.id}`, { method: "DELETE" });
+          }
+        }
+      }
+    });
+
     console.log(`\n----------------------------------------`);
     console.log(`KẾT QUẢ KIỂM THỬ: ${passed} PASS, ${failed} FAIL`);
     console.log(`----------------------------------------\n`);

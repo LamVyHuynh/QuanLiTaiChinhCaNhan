@@ -56,6 +56,23 @@ db.exec(`
   );
 `);
 
+// Khởi tạo bảng recurring_transactions (Giao dịch định kỳ / Lặp lại tự động)
+db.exec(`
+  CREATE TABLE IF NOT EXISTS recurring_transactions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    amount REAL NOT NULL,
+    type TEXT NOT NULL CHECK(type IN ('income', 'expense')),
+    category TEXT NOT NULL,
+    day_of_month INTEGER NOT NULL CHECK(day_of_month >= 1 AND day_of_month <= 31),
+    frequency TEXT NOT NULL DEFAULT 'monthly',
+    last_executed TEXT DEFAULT NULL,
+    is_active INTEGER NOT NULL DEFAULT 1,
+    note TEXT DEFAULT '',
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+  );
+`);
+
 // Seed danh mục mặc định nếu chưa có
 const catCount = db.prepare("SELECT COUNT(*) as count FROM categories").get();
 if (catCount.count === 0) {

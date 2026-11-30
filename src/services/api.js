@@ -4,6 +4,7 @@ const API_BASE = "/api";
 const FALLBACK_KEY = "genz_finance_transactions";
 const BUDGET_KEY = "genz_finance_budget";
 const CATEGORIES_KEY = "genz_finance_categories";
+const RECURRING_KEY = "genz_finance_recurring";
 
 const defaultCategories = [
   { id: 1, name: "Trà sữa / Cà phê", type: "expense", emoji: "🧋", color: "from-amber-400 to-orange-500" },
@@ -91,6 +92,83 @@ function saveLocalTransactions(txs) {
   }
 }
 
+function getLocalRecurring() {
+  try {
+    const raw = localStorage.getItem(RECURRING_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveLocalRecurring(list) {
+  try {
+    localStorage.setItem(RECURRING_KEY, JSON.stringify(list));
+  } catch (e) {
+    console.error("Lỗi lưu giao dịch định kỳ vào localStorage:", e);
+  }
+}
+
+function processLocalDueRecurring(customDate = null, forceId = null) {
+  try {
+    const todayStr = customDate || new Date().toISOString().split("T")[0];
+    const [currentYear, currentMonthStr, currentDayStr] = todayStr.split("-");
+    const currentMonth = `${currentYear}-${currentMonthStr}`;
+    const currentDay = Number(currentDayStr);
+
+    const [y, m] = currentMonth.split("-").map(Number);
+    const daysInMonth = new Date(y, m, 0).getDate();
+
+    const rules = getLocalRecurring();
+    const txs = getLocalTransactions();
+    const generated = [];
+
+    const updatedRules = rules.map((rule) => {
+      if (!rule.is_active && !forceId) return rule;
+      if (forceId && rule.id !== Number(forceId)) return rule;
+
+      const targetDay = Math.min(Number(rule.day_of_month), daysInMonth);
+      const isDue = forceId ? true : currentDay >= targetDay;
+      const alreadyExecutedThisMonth = rule.last_executed && rule.last_executed.startsWith(currentMonth);
+
+      if (isDue && !alreadyExecutedThisMonth) {
+        const txDate = `${currentMonth}-${String(targetDay).padStart(2, "0")}`;
+        const notePrefix = "[Định kỳ tự động]";
+        const fullNote = rule.note
+          ? `${notePrefix} ${rule.note}`
+          : `${notePrefix} Ngày ${rule.day_of_month} hàng tháng`;
+
+        const newTx = {
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          title: rule.title,
+          amount: Number(rule.amount),
+          type: rule.type,
+          category: rule.category,
+          date: txDate,
+          note: fullNote,
+        };
+
+        txs.unshift(newTx);
+        generated.push({ ...newTx, recurringId: rule.id, ruleTitle: rule.title });
+
+        return { ...rule, last_executed: txDate };
+      }
+
+      return rule;
+    });
+
+    if (generated.length > 0) {
+      saveLocalTransactions(txs);
+      saveLocalRecurring(updatedRules);
+    }
+
+    return generated;
+  } catch (err) {
+    console.error("Lỗi khi xử lý giao dịch định kỳ offline:", err);
+    return [];
+  }
+}
+
 export const api = {
   // Lấy danh sách giao dịch có hỗ trợ bộ lọc và tìm kiếm
   async getTransactions(filters = {}) {
@@ -128,6 +206,7 @@ export const api = {
       // Fallback về LocalStorage
     }
 
+    processLocalDueRecurring();
     // Logic lọc trong localStorage khi offline
     let list = getLocalTransactions();
     if (filters.type && filters.type !== "all") {
@@ -208,6 +287,7 @@ export const api = {
       // Fallback tính toán offline
     }
 
+    processLocalDueRecurring();
     const currentMonth = month || new Date().toISOString().slice(0, 7);
     const list = getLocalTransactions().filter((t) => t.date && t.date.startsWith(currentMonth));
     const totalIncome = list.filter((t) => t.type === "income").reduce((acc, t) => acc + Number(t.amount), 0);
@@ -377,5 +457,133 @@ export const api = {
     const updated = list.filter((c) => c.id !== Number(id));
     saveLocalCategories(updated);
     return { isOnline: false };
+  },
+
+  // ----------------------------------------------------
+  // GIAO DỊCH ĐỊNH KỲ / LẶP LẠI TỰ ĐỘNG (RECURRING)
+  // ----------------------------------------------------
+  async getRecurring() {
+    try {
+      const res = await fetch(`${API_BASE}/recurring`);
+      if (res.ok) {
+        const json = await res.json();
+        if (json.success) return { data: json.data, isOnline: true };
+      }
+    } catch {
+      // Fallback
+    }
+
+    processLocalDueRecurring();
+    const list = getLocalRecurring();
+    return { data: list, isOnline: false };
+  },
+
+  async createRecurring(recData) {
+    try {
+      const res = await fetch(`${API_BASE}/recurring`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(recData),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json.success) {
+          return { data: json.data, autoCreatedCount: json.autoCreatedCount || 0, isOnline: true };
+        }
+      }
+    } catch {
+      // Fallback
+    }
+
+    const list = getLocalRecurring();
+    const newRule = {
+      ...recData,
+      id: Date.now(),
+      amount: Number(recData.amount),
+      day_of_month: Number(recData.day_of_month),
+      is_active: recData.is_active !== undefined ? (recData.is_active ? 1 : 0) : 1,
+      last_executed: null,
+      created_at: new Date().toISOString(),
+    };
+    const updated = [newRule, ...list];
+    saveLocalRecurring(updated);
+
+    const generated = processLocalDueRecurring();
+    return { data: newRule, autoCreatedCount: generated.length, isOnline: false };
+  },
+
+  async updateRecurring(id, recData) {
+    try {
+      const res = await fetch(`${API_BASE}/recurring/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(recData),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json.success) return { data: json.data, isOnline: true };
+      }
+    } catch {
+      // Fallback
+    }
+
+    const list = getLocalRecurring();
+    const updated = list.map((r) =>
+      r.id === Number(id)
+        ? {
+            ...r,
+            ...recData,
+            amount: recData.amount !== undefined ? Number(recData.amount) : r.amount,
+            day_of_month: recData.day_of_month !== undefined ? Number(recData.day_of_month) : r.day_of_month,
+            is_active: recData.is_active !== undefined ? (recData.is_active ? 1 : 0) : r.is_active,
+          }
+        : r
+    );
+    saveLocalRecurring(updated);
+    const updatedItem = updated.find((r) => r.id === Number(id));
+
+    if (recData.is_active) {
+      processLocalDueRecurring();
+    }
+
+    return { data: updatedItem, isOnline: false };
+  },
+
+  async deleteRecurring(id) {
+    try {
+      const res = await fetch(`${API_BASE}/recurring/${id}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json.success) return { isOnline: true };
+      }
+    } catch {
+      // Fallback
+    }
+
+    const list = getLocalRecurring();
+    const updated = list.filter((r) => r.id !== Number(id));
+    saveLocalRecurring(updated);
+    return { isOnline: false };
+  },
+
+  async processRecurring(payload = {}) {
+    try {
+      const res = await fetch(`${API_BASE}/recurring/process`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json.success) return { data: json.data, count: json.count || 0, isOnline: true };
+      }
+    } catch {
+      // Fallback
+    }
+
+    const generated = processLocalDueRecurring(payload.date, payload.forceId);
+    return { data: generated, count: generated.length, isOnline: false };
   },
 };

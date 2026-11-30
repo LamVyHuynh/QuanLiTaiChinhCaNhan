@@ -8,8 +8,9 @@ import TransactionList from "./components/TransactionList";
 import AnalyticsChart from "./components/AnalyticsChart";
 import MobileBottomNav from "./components/MobileBottomNav";
 import CategoryManagerModal from "./components/CategoryManagerModal";
+import RecurringManagerModal from "./components/RecurringManagerModal";
 import { api } from "./services/api";
-import { ReceiptText, PieChart, Target } from "lucide-react";
+import { ReceiptText, PieChart, Target, X } from "lucide-react";
 
 export default function App() {
   const [activeTab, setActiveTab] = useState("overview"); // "overview" (Tổng quan: Thống kê + Thêm) | "history" (Sổ giao dịch) | "budget" (Hạn mức)
@@ -35,6 +36,9 @@ export default function App() {
   const [isOnline, setIsOnline] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [initialBalanceSet, setInitialBalanceSet] = useState(false);
+  const [recurringList, setRecurringList] = useState([]);
+  const [isRecurringModalOpen, setIsRecurringModalOpen] = useState(false);
+  const [recurringNotice, setRecurringNotice] = useState(null);
 
   // Load danh sách giao dịch và thống kê
   const refreshData = useCallback(async (currentFilters = filters) => {
@@ -67,27 +71,67 @@ export default function App() {
     }
   }, []);
 
-  // Khởi tạo danh mục ban đầu
+  // Load danh sách giao dịch định kỳ
+  const loadRecurring = useCallback(async () => {
+    try {
+      const res = await api.getRecurring();
+      if (res && res.data) {
+        setRecurringList(res.data);
+      }
+    } catch (err) {
+      console.error("Lỗi khi tải giao dịch định kỳ:", err);
+    }
+  }, []);
+
+  // Khởi tạo danh mục và danh sách định kỳ ban đầu
   useEffect(() => {
     let isCancelled = false;
 
-    async function initCategories() {
+    async function initCategoriesAndRecurring() {
       try {
-        const res = await api.getCategories();
-        if (!isCancelled && res && res.data) {
-          setAllCategories(res.data);
+        const [catRes, recRes] = await Promise.all([
+          api.getCategories(),
+          api.getRecurring(),
+        ]);
+        if (!isCancelled) {
+          if (catRes && catRes.data) setAllCategories(catRes.data);
+          if (recRes && recRes.data) setRecurringList(recRes.data);
         }
       } catch (err) {
-        console.error("Lỗi khi khởi tạo danh mục:", err);
+        console.error("Lỗi khi khởi tạo danh mục hoặc định kỳ:", err);
       }
     }
 
-    initCategories();
+    initCategoriesAndRecurring();
 
     return () => {
       isCancelled = true;
     };
   }, []);
+
+  // Tự động quét và phát sinh các giao dịch định kỳ tới hạn khi mở app
+  useEffect(() => {
+    let isCancelled = false;
+
+    async function checkRecurringOnLaunch() {
+      try {
+        const res = await api.processRecurring();
+        if (!isCancelled && res && res.count > 0) {
+          setRecurringNotice(`🎉 Đã tự động tạo ${res.count} giao dịch định kỳ cho tháng này!`);
+          await refreshData(filters);
+          await loadRecurring();
+        }
+      } catch (err) {
+        console.error("Lỗi khi tự động quét giao dịch định kỳ:", err);
+      }
+    }
+
+    checkRecurringOnLaunch();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [filters, refreshData, loadRecurring]);
 
   // Tự động lọc khi filters thay đổi
   useEffect(() => {
@@ -170,6 +214,37 @@ export default function App() {
     await refreshData(filters);
   };
 
+  // Thao tác với Giao dịch định kỳ (Thêm, Sửa, Xóa, Quét tự động)
+  const handleAddRecurring = async (data) => {
+    const res = await api.createRecurring(data);
+    await loadRecurring();
+    if (res && res.autoCreatedCount > 0) {
+      await refreshData(filters);
+    }
+    return res;
+  };
+
+  const handleUpdateRecurring = async (id, data) => {
+    const res = await api.updateRecurring(id, data);
+    await loadRecurring();
+    await refreshData(filters);
+    return res;
+  };
+
+  const handleDeleteRecurring = async (id) => {
+    await api.deleteRecurring(id);
+    await loadRecurring();
+  };
+
+  const handleProcessRecurring = async (payload) => {
+    const res = await api.processRecurring(payload);
+    if (res && res.count > 0) {
+      await refreshData(filters);
+      await loadRecurring();
+    }
+    return res;
+  };
+
   // Kiểm tra xem đã có giao dịch nhập Số Dư Tổng Của Ví chưa
   const hasInitialBalance = Boolean(
     initialBalanceSet ||
@@ -189,7 +264,23 @@ export default function App() {
         <Header
           isOnline={isOnline}
           onOpenCategoryManager={() => setIsCatModalOpen(true)}
+          onOpenRecurringManager={() => setIsRecurringModalOpen(true)}
+          recurringCount={recurringList.filter((r) => r.is_active).length}
         />
+
+        {/* Thông báo phát sinh giao dịch định kỳ tự động */}
+        {recurringNotice && (
+          <div className="mb-4 p-3 rounded-2xl bg-amber-500 text-white font-bold text-xs shadow-md flex items-center justify-between animate-in fade-in slide-in-from-top-2">
+            <span>{recurringNotice}</span>
+            <button
+              type="button"
+              onClick={() => setRecurringNotice(null)}
+              className="p-1 rounded-lg hover:bg-black/10 transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
 
         <OverviewCards
           balance={stats.balance}
@@ -287,6 +378,18 @@ export default function App() {
         onAddCategory={handleAddCategory}
         onUpdateCategory={handleUpdateCategory}
         onDeleteCategory={handleDeleteCategory}
+      />
+
+      {/* Modal quản lý giao dịch định kỳ / lặp lại tự động */}
+      <RecurringManagerModal
+        isOpen={isRecurringModalOpen}
+        onClose={() => setIsRecurringModalOpen(false)}
+        recurringList={recurringList}
+        categories={allCategories}
+        onAddRecurring={handleAddRecurring}
+        onUpdateRecurring={handleUpdateRecurring}
+        onDeleteRecurring={handleDeleteRecurring}
+        onProcessRecurring={handleProcessRecurring}
       />
 
       {/* Điều hướng dưới đáy cho Mobile */}
