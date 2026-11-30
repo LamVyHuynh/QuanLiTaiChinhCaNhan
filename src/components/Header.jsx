@@ -1,7 +1,6 @@
 import { Wallet, Tag, Repeat } from "lucide-react";
 
 export default function Header({
-  isOnline,
   onOpenCategoryManager,
   onOpenRecurringManager,
   recurringCount = 0,
@@ -50,15 +49,11 @@ export default function Header({
         )}
 
         <div
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-white border border-slate-200/80 text-slate-600 shadow-xs"
-          title={isOnline ? "Kết nối máy chủ Backend" : "Lưu trữ nội bộ thiết bị"}
+          className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 border border-emerald-200/80 text-emerald-700 shadow-2xs"
+          title="Dữ liệu lưu an toàn trực tiếp trên thiết bị của bạn (Chạy Offline 100%)"
         >
-          <span
-            className={`w-2 h-2 rounded-full ${
-              isOnline ? "bg-emerald-500 animate-pulse" : "bg-amber-500"
-            }`}
-          />
-          <span>{isOnline ? "Online" : "Offline"}</span>
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+          <span>Lưu Cục Bộ</span>
         </div>
       </div>
     </header>

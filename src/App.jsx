@@ -33,7 +33,6 @@ export default function App() {
     category: "Tất cả",
     period: "month",
   });
-  const [isOnline, setIsOnline] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [initialBalanceSet, setInitialBalanceSet] = useState(false);
   const [recurringList, setRecurringList] = useState([]);
@@ -49,7 +48,6 @@ export default function App() {
       ]);
 
       setTransactions(txResult.data);
-      setIsOnline(txResult.isOnline);
 
       if (statsResult.data) {
         setStats(statsResult.data);
@@ -146,7 +144,6 @@ export default function App() {
 
         if (!isCancelled) {
           setTransactions(txResult.data);
-          setIsOnline(txResult.isOnline);
           if (statsResult.data) {
             setStats(statsResult.data);
           }
@@ -262,7 +259,6 @@ export default function App() {
     <div className="min-h-screen bg-slate-50 text-slate-800 font-sans p-4 sm:p-6 pb-20 sm:pb-8 antialiased">
       <div className="max-w-md mx-auto">
         <Header
-          isOnline={isOnline}
           onOpenCategoryManager={() => setIsCatModalOpen(true)}
           onOpenRecurringManager={() => setIsRecurringModalOpen(true)}
           recurringCount={recurringList.filter((r) => r.is_active).length}
