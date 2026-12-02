@@ -50,7 +50,7 @@ export default function AnalyticsChart({
           <div className="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
             <PieChart className="w-4 h-4" />
           </div>
-          <h3 className="text-sm font-extrabold text-slate-900">Báo Cáo & Phân Tích</h3>
+          <h3 className="text-sm font-extrabold text-slate-900">Thống Kê</h3>
         </div>
 
         {/* 2 tab nhỏ: Khoản Chi (đầu tiên) và Khoản Thu */}
@@ -65,7 +65,7 @@ export default function AnalyticsChart({
             }`}
           >
             <ArrowUpRight className="w-3.5 h-3.5" />
-            <span>Thống Kê Khoản Chi</span>
+            <span>Khoản Chi</span>
           </button>
           <button
             type="button"
@@ -77,7 +77,7 @@ export default function AnalyticsChart({
             }`}
           >
             <ArrowDownLeft className="w-3.5 h-3.5" />
-            <span>Thống Kê Khoản Thu</span>
+            <span>Khoản Thu</span>
           </button>
         </div>
       </div>
@@ -86,10 +86,7 @@ export default function AnalyticsChart({
       <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
         <div>
           <span className="text-xs font-bold text-slate-500 block">
-            {isExpense ? "Tổng tiền các khoản chi:" : "Tổng tiền các khoản thu:"}
-          </span>
-          <span className="text-[11px] text-slate-400">
-            {isExpense ? "Bao gồm tất cả danh mục chi tiêu" : "Bao gồm các nguồn thu trong tháng"}
+            {isExpense ? "Tổng chi:" : "Tổng thu:"}
           </span>
         </div>
         <div className="text-right">
@@ -107,8 +104,8 @@ export default function AnalyticsChart({
       {activeList.length === 0 ? (
         <div className="py-8 text-center text-slate-400 text-xs">
           {isExpense
-            ? "Chưa có khoản chi tiêu nào trong tháng này để phân tích."
-            : "Chưa có khoản thu nhập nào trong tháng này để phân tích."}
+            ? "Chưa có dữ liệu chi tiêu."
+            : "Chưa có dữ liệu thu nhập."}
         </div>
       ) : (
         <div className="space-y-3.5">
@@ -139,7 +136,7 @@ export default function AnalyticsChart({
                   <div className="flex items-center gap-2.5">
                     <span className={`w-3 h-3 rounded-md ${color.bg} shrink-0`} />
                     <span className="font-bold text-slate-800">{item.category}</span>
-                    <span className="text-slate-400 text-[11px]">({item.count} lần)</span>
+                    <span className="text-slate-400 text-[11px]">({item.count})</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="font-black text-slate-900 text-sm">

@@ -41,9 +41,9 @@ export default function TransactionList({ transactions, onDeleteTransaction, isL
     <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/90 mb-5">
       <div className="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
         <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-          <span>Danh Sách Thu Chi</span>
+          <span>Lịch Sử Giao Dịch</span>
           <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
-            {transactions.length} khoản
+            {transactions.length}
           </span>
         </h3>
       </div>
@@ -55,8 +55,7 @@ export default function TransactionList({ transactions, onDeleteTransaction, isL
         </div>
       ) : transactions.length === 0 ? (
         <div className="py-8 text-center text-slate-400 text-xs">
-          <p className="font-semibold text-slate-600 text-sm mb-1">Chưa có giao dịch nào</p>
-          <p>Bấm nút "Ghi Chép Thu / Chi Mới" ở trên để bắt đầu nhé!</p>
+          <p className="font-semibold text-slate-500 text-sm">Chưa có giao dịch</p>
         </div>
       ) : (
         <div className="space-y-2">

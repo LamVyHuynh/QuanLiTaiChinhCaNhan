@@ -9,7 +9,6 @@ import {
   Power,
   Tag,
   CheckCircle2,
-  FileText,
   Clock,
   Sparkles,
 } from "lucide-react";
@@ -260,7 +259,7 @@ export default function RecurringManagerModal({
                 </span>
               </h2>
               <p className="text-[11px] text-slate-400 font-medium">
-                Tự động ghi chép khoản tiền cố định mỗi tháng, không bao giờ quên
+                Tự động ghi mỗi tháng
               </p>
             </div>
           </div>
@@ -277,7 +276,7 @@ export default function RecurringManagerModal({
           <div className="flex items-center gap-1.5 text-amber-900 font-bold">
             <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
             <span>
-              {recurringList.filter((r) => r.is_active).length} khoản đang kích hoạt
+              {recurringList.filter((r) => r.is_active).length} khoản đang bật
             </span>
           </div>
           <button
@@ -305,7 +304,7 @@ export default function RecurringManagerModal({
           {/* Tabs bộ lọc danh sách */}
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-black uppercase tracking-wider text-slate-500">
-              Danh Sách Khoản Định Kỳ ({filteredList.length})
+              Danh sách ({filteredList.length})
             </h3>
             <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg text-[11px] font-bold">
               <button
@@ -344,15 +343,15 @@ export default function RecurringManagerModal({
               <div className="w-10 h-10 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-2 font-bold text-lg">
                 🗓️
               </div>
-              <p className="text-xs font-bold text-slate-700">Chưa có khoản định kỳ nào</p>
+              <p className="text-xs font-bold text-slate-700">Chưa có khoản định kỳ</p>
               <p className="text-[11px] text-slate-400 mt-0.5 mb-3">
-                Thêm ngay để app tự động ghi chép tiền trọ, tiền mạng, tiền lương hàng tháng!
+                Chọn mẫu nhanh hoặc tạo mới bên dưới
               </p>
 
               {/* Gợi ý mẫu 1 chạm */}
               <div className="text-left mt-3 pt-3 border-t border-slate-200/60">
                 <span className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider block mb-2">
-                  Gợi ý thêm nhanh:
+                  Mẫu nhanh:
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {SUGGESTED_TEMPLATES.map((tmpl, idx) => (
@@ -520,12 +519,12 @@ export default function RecurringManagerModal({
                 {editingId ? (
                   <>
                     <Pencil className="w-3.5 h-3.5 text-indigo-600" />
-                    <span>Chỉnh Sửa Khoản Định Kỳ</span>
+                    <span>Sửa Khoản Định Kỳ</span>
                   </>
                 ) : (
                   <>
                     <Plus className="w-3.5 h-3.5 text-amber-600" />
-                    <span>Thêm Khoản Định Kỳ Mới</span>
+                    <span>Thêm Khoản Định Kỳ</span>
                   </>
                 )}
               </span>
@@ -536,7 +535,7 @@ export default function RecurringManagerModal({
                   onClick={handleCancelEdit}
                   className="text-[11px] text-slate-400 hover:text-slate-600 font-bold"
                 >
-                  Hủy chỉnh sửa
+                  Hủy
                 </button>
               )}
             </div>
@@ -553,7 +552,7 @@ export default function RecurringManagerModal({
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
-                  <span>💸 Khoản Chi</span>
+                  <span>Khoản Chi</span>
                 </button>
                 <button
                   type="button"
@@ -564,21 +563,21 @@ export default function RecurringManagerModal({
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
-                  <span>💵 Khoản Thu</span>
+                  <span>Khoản Thu</span>
                 </button>
               </div>
 
               {/* Tên khoản */}
               <div>
                 <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                  Tên khoản định kỳ:
+                  Tên khoản:
                 </label>
                 <input
                   type="text"
                   placeholder={
                     type === "expense"
-                      ? "Ví dụ: Tiền phòng trọ, Tiền mạng, Tiền gửi xe..."
-                      : "Ví dụ: Nhận lương cố định, Trợ cấp..."
+                      ? "Tiền trọ, tiền mạng, gửi xe..."
+                      : "Lương cố định, trợ cấp..."
                   }
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
@@ -591,12 +590,12 @@ export default function RecurringManagerModal({
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="text-[11px] font-bold text-slate-600">
-                      Số tiền (Nhập 2tr5, 200k...):
+                      Số tiền:
                     </label>
                   </div>
                   <input
                     type="text"
-                    placeholder="Ví dụ: 2tr5 hoặc 500k"
+                    placeholder="Ví dụ: 2tr5, 500k"
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                     className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-amber-500 text-slate-900 transition-colors shadow-2xs"
@@ -608,14 +607,14 @@ export default function RecurringManagerModal({
                       onClick={() => handleQuickSuffix("k")}
                       className="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-extrabold text-[10px] border border-indigo-100"
                     >
-                      +k (nghìn)
+                      +k
                     </button>
                     <button
                       type="button"
                       onClick={() => handleQuickSuffix("tr")}
                       className="px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 font-extrabold text-[10px] border border-purple-100"
                     >
-                      +tr (triệu)
+                      +tr
                     </button>
                   </div>
                 </div>
@@ -623,9 +622,9 @@ export default function RecurringManagerModal({
                 {/* Ngày lặp lại hàng tháng */}
                 <div>
                   <label className="block text-[11px] font-bold text-slate-600 mb-1 flex items-center justify-between">
-                    <span>Lặp lại vào ngày:</span>
+                    <span>Ngày lặp lại:</span>
                     <span className="text-amber-700 font-black">
-                      Mùng {String(dayOfMonth).padStart(2, "0")} hàng tháng
+                      Mùng {String(dayOfMonth).padStart(2, "0")}
                     </span>
                   </label>
                   <select
@@ -658,7 +657,7 @@ export default function RecurringManagerModal({
               <div>
                 <label className="block text-[11px] font-bold text-slate-600 mb-1 flex items-center gap-1">
                   <Tag className="w-3 h-3 text-slate-400" />
-                  <span>Chọn danh mục:</span>
+                  <span>Danh mục:</span>
                 </label>
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
                   {availableCategories.map((c) => {
@@ -685,16 +684,12 @@ export default function RecurringManagerModal({
 
               {/* Ghi chú */}
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 mb-1 flex items-center gap-1">
-                  <FileText className="w-3 h-3 text-slate-400" />
-                  <span>Ghi chú (Tùy chọn):</span>
-                </label>
                 <input
                   type="text"
-                  placeholder="Ghi chú thêm (ví dụ: Chuyển khoản qua MB Bank...)"
+                  placeholder="Ghi chú (tùy chọn)"
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  className="w-full bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-medium outline-none focus:border-amber-500 text-slate-900 transition-colors shadow-2xs"
+                  className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium outline-none focus:border-amber-500 text-slate-900 transition-colors shadow-2xs placeholder:text-slate-400"
                 />
               </div>
 
@@ -710,8 +705,8 @@ export default function RecurringManagerModal({
                     {isSubmitting
                       ? "Đang lưu..."
                       : editingId
-                      ? "Cập Nhật Khoản Định Kỳ"
-                      : "Lưu Khoản Định Kỳ Mới"}
+                      ? "Cập Nhật"
+                      : "Lưu Định Kỳ"}
                   </span>
                 </button>
               </div>

@@ -33,7 +33,7 @@ export default function BudgetTracker({ budgetLimit = 0, totalExpense = 0, onUpd
             <Target className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm font-extrabold text-slate-900">Hạn Mức Ngân Sách Tháng</h3>
+            <h3 className="text-sm font-extrabold text-slate-900">Hạn Mức Tháng</h3>
           </div>
         </div>
 
@@ -46,7 +46,7 @@ export default function BudgetTracker({ budgetLimit = 0, totalExpense = 0, onUpd
             className="flex items-center gap-1 text-xs text-indigo-600 hover:text-indigo-800 font-bold bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg transition-colors"
           >
             <Edit3 className="w-3.5 h-3.5" />
-            <span>Đổi hạn mức</span>
+            <span>Chỉnh sửa</span>
           </button>
         )}
       </div>
@@ -54,7 +54,7 @@ export default function BudgetTracker({ budgetLimit = 0, totalExpense = 0, onUpd
       {isEditing ? (
         <form onSubmit={handleSave} className="space-y-2 mt-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
           <label className="block text-xs font-bold text-slate-700">
-            Nhập hạn mức chi tiêu trong tháng (k):
+            Hạn mức tháng (nghìn đồng):
           </label>
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
@@ -63,7 +63,7 @@ export default function BudgetTracker({ budgetLimit = 0, totalExpense = 0, onUpd
                 value={newLimit}
                 onChange={(e) => setNewLimit(e.target.value)}
                 className="w-full bg-white border border-slate-300 rounded-xl pl-3 pr-10 py-2 text-sm font-bold outline-none focus:border-indigo-500"
-                placeholder="Ví dụ: 4500 (là 4.500k)"
+                placeholder="4500 = 4.500.000đ"
                 autoFocus
               />
               <span className="absolute right-3 top-2 text-xs font-bold text-indigo-600">k</span>
@@ -82,23 +82,20 @@ export default function BudgetTracker({ budgetLimit = 0, totalExpense = 0, onUpd
               <X className="w-4 h-4" />
             </button>
           </div>
-          <p className="text-[11px] text-slate-400">
-            Gợi ý: Nhập <strong>4500</strong> tương đương hạn mức <strong>4tr500k</strong> (4,5 triệu).
-          </p>
         </form>
       ) : (
         <div className="space-y-3 pt-1">
           {/* Thông tin số liệu to rõ */}
           <div className="grid grid-cols-2 gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs">
             <div>
-              <span className="text-slate-400 font-medium block text-[11px]">Hạn mức tháng</span>
+              <span className="text-slate-400 font-medium block text-[11px]">Hạn mức</span>
               <span className="font-extrabold text-slate-900 text-sm sm:text-base">
                 {limit > 0 ? formatMoney(limit) : "Chưa đặt"}
               </span>
             </div>
             <div className="text-right">
               <span className="text-slate-400 font-medium block text-[11px]">
-                {remaining >= 0 ? "Còn lại được tiêu" : "Đã vượt quá"}
+                {remaining >= 0 ? "Còn lại" : "Vượt mức"}
               </span>
               <span
                 className={`font-black text-sm sm:text-base ${
@@ -113,9 +110,9 @@ export default function BudgetTracker({ budgetLimit = 0, totalExpense = 0, onUpd
           {/* Thanh tiến độ */}
           <div className="space-y-1">
             <div className="flex items-center justify-between text-xs font-semibold">
-              <span className="text-slate-500">Tiến độ chi tiêu</span>
+              <span className="text-slate-500">Tiến độ</span>
               <span className={actualPercent >= 100 ? "text-rose-600 font-bold" : "text-slate-700 font-bold"}>
-                Đã tiêu {actualPercent}%
+                {actualPercent}%
               </span>
             </div>
             <div className="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
@@ -142,10 +139,10 @@ export default function BudgetTracker({ budgetLimit = 0, totalExpense = 0, onUpd
             }`}
           >
             {actualPercent >= 100
-              ? "⚠️ Bạn đã chi tiêu vượt hạn mức đã đặt cho tháng này!"
+              ? "⚠️ Đã chi vượt ngân sách tháng này!"
               : actualPercent >= 75
-              ? "⚡ Bạn đã chi tiêu hơn 75% ngân sách. Hãy cân nhắc các khoản chi sắp tới!"
-              : "✅ Chi tiêu đang nằm trong tầm kiểm soát an toàn."}
+              ? "⚡ Đã dùng hơn 75% ngân sách!"
+              : "✅ Ngân sách trong tầm kiểm soát."}
           </div>
         </div>
       )}

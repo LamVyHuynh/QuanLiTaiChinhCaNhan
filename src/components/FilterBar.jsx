@@ -13,7 +13,7 @@ export default function FilterBar({ filters, setFilters, categories = [] }) {
         <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
         <input
           type="text"
-          placeholder="Tìm tên khoản tiền (ăn trưa, tiền xăng...)"
+          placeholder="Tìm kiếm giao dịch..."
           value={filters.search}
           onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
           className="w-full bg-white border border-slate-200/90 rounded-xl pl-10 pr-8 py-2.5 text-xs sm:text-sm font-medium outline-none focus:border-indigo-500 transition-all text-slate-900 placeholder:text-slate-400 shadow-xs"
@@ -33,8 +33,8 @@ export default function FilterBar({ filters, setFilters, categories = [] }) {
       <div className="flex items-center justify-between gap-1 overflow-x-auto pb-1 scrollbar-none text-xs">
         <div className="flex items-center gap-1.5 shrink-0">
           {[
-            { id: "expense", label: "💸 Khoản Chi", activeClass: "bg-rose-600 text-white shadow-xs" },
-            { id: "income", label: "💵 Khoản Thu", activeClass: "bg-emerald-600 text-white shadow-xs" },
+            { id: "expense", label: "Chi", activeClass: "bg-rose-600 text-white shadow-xs" },
+            { id: "income", label: "Thu", activeClass: "bg-emerald-600 text-white shadow-xs" },
             { id: "all", label: "Tất cả", activeClass: "bg-slate-900 text-white shadow-xs" },
           ].map((item) => (
             <button
@@ -66,7 +66,7 @@ export default function FilterBar({ filters, setFilters, categories = [] }) {
               onChange={(e) => setFilters((prev) => ({ ...prev, category: e.target.value }))}
               className="bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 outline-none shadow-xs max-w-[120px] truncate"
             >
-              <option value="Tất cả">Tất cả danh mục</option>
+              <option value="Tất cả">Tất cả mục</option>
               {availableCategories.map((c) => {
                 const catName = c.name || c.label;
                 return (

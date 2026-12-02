@@ -90,8 +90,8 @@ export default function CategoryManagerModal({
               <h2 className="text-base font-black text-slate-900">
                 Tùy Chỉnh Danh Mục
               </h2>
-              <p className="text-[11px] text-slate-400 font-medium">
-                Thêm, sửa icon emoji và tên danh mục theo ý thích
+              <p className="text-[11px] text-slate-400">
+                Tùy biến danh mục chi tiêu
               </p>
             </div>
           </div>
@@ -118,7 +118,7 @@ export default function CategoryManagerModal({
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <span>💸 Danh Mục Chi</span>
+              <span>Khoản Chi</span>
             </button>
             <button
               type="button"
@@ -132,7 +132,7 @@ export default function CategoryManagerModal({
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <span>💵 Danh Mục Thu</span>
+              <span>Khoản Thu</span>
             </button>
           </div>
         </div>
@@ -146,7 +146,7 @@ export default function CategoryManagerModal({
           >
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-700">
-                {editingId ? "✏️ Chỉnh Sửa Danh Mục" : "➕ Thêm Danh Mục Mới"}
+                {editingId ? "Sửa danh mục" : "Thêm mới"}
               </span>
               {editingId && (
                 <button
@@ -172,8 +172,8 @@ export default function CategoryManagerModal({
                 type="text"
                 placeholder={
                   activeType === "expense"
-                    ? "Tên danh mục (ví dụ: Thú cưng, Tiền xăng...)"
-                    : "Tên nguồn thu (ví dụ: Chứng khoán, Bán hàng...)"
+                    ? "Ví dụ: Thú cưng, Tiền xăng..."
+                    : "Ví dụ: Chứng khoán, Bán hàng..."
                 }
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -183,8 +183,8 @@ export default function CategoryManagerModal({
 
             {/* Chọn nhanh Emoji phổ biến */}
             <div>
-              <span className="text-[11px] font-semibold text-slate-400 block mb-1.5">
-                Chọn icon biểu tượng nhanh:
+              <span className="text-[11px] text-slate-400 block mb-1">
+                Chọn biểu tượng:
               </span>
               <div className="flex items-center gap-1 overflow-x-auto pb-1 scrollbar-none">
                 {POPULAR_EMOJIS.map((emoji) => (
@@ -222,7 +222,7 @@ export default function CategoryManagerModal({
               ) : (
                 <>
                   <Plus className="w-4 h-4" />
-                  <span>{isSubmitting ? "Đang thêm..." : `Thêm Vào Danh Mục ${activeType === "expense" ? "Chi" : "Thu"}`}</span>
+                  <span>{isSubmitting ? "Đang thêm..." : "Thêm danh mục"}</span>
                 </>
               )}
             </button>
@@ -233,9 +233,6 @@ export default function CategoryManagerModal({
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-bold text-slate-600">
                 Danh sách hiện có ({filteredList.length})
-              </span>
-              <span className="text-[11px] text-slate-400">
-                Bấm nút ✏️ để sửa, 🗑️ để xóa
               </span>
             </div>
 

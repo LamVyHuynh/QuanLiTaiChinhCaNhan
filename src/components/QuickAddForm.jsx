@@ -160,7 +160,7 @@ export default function QuickAddForm({
             >
               <Minus className="w-3.5 h-3.5" />
             </div>
-            <span>Thêm Khoản Chi</span>
+            <span>Khoản Chi</span>
           </button>
 
           {/* Nút Thêm Khoản Thu */}
@@ -180,7 +180,7 @@ export default function QuickAddForm({
             >
               <Plus className="w-3.5 h-3.5" />
             </div>
-            <span>Thêm Khoản Thu</span>
+            <span>Khoản Thu</span>
           </button>
         </div>
       </div>
@@ -195,7 +195,7 @@ export default function QuickAddForm({
                 type === "expense" ? "text-rose-600" : "text-emerald-600"
               }`}
             >
-              {type === "expense" ? "💸 Ghi Khoản Chi Mới" : "💵 Ghi Khoản Thu Mới"}
+              {type === "expense" ? "Khoản Chi Mới" : "Khoản Thu Mới"}
             </span>
             <button
               type="button"
@@ -207,19 +207,19 @@ export default function QuickAddForm({
             </button>
           </div>
 
-          {/* Mục nhập Số Dư Tổng Của Ví (Chỉ xuất hiện khi ở tab Khoản Thu và chưa từng nhập số dư) */}
+          {/* Mục nhập Số Dư Tổng Của Ví */}
           {type === "income" && !hasInitialBalance && (
-            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200/90 rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-2xs">
+            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200/90 rounded-2xl p-3 flex items-center justify-between gap-3 shadow-2xs">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-xs">
+                <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-base shrink-0 shadow-xs">
                   🏦
                 </div>
                 <div>
-                  <span className="text-xs font-black text-blue-900 block">
-                    Số Dư Tổng Của Ví
+                  <span className="text-xs font-bold text-blue-900 block">
+                    Số Dư Ban Đầu
                   </span>
-                  <span className="text-[11px] text-blue-700 block">
-                    Ví hiện có 0đ. Bấm để nhập số dư ban đầu cho ví.
+                  <span className="text-[11px] text-blue-600 block">
+                    Nhập số dư hiện có trong ví
                   </span>
                 </div>
               </div>
@@ -235,7 +235,7 @@ export default function QuickAddForm({
                     : "bg-blue-600 hover:bg-blue-700 text-white"
                 }`}
               >
-                {effectiveCategory === "Số dư tổng của ví" ? "✓ Đã chọn" : "Nhập số dư"}
+                {effectiveCategory === "Số dư tổng của ví" ? "✓ Đã chọn" : "Thiết lập"}
               </button>
             </div>
           )}
@@ -244,22 +244,22 @@ export default function QuickAddForm({
           <div className="space-y-2.5">
             <div>
               <label className="block text-xs font-bold text-slate-600 mb-1">
-                Tên khoản tiền:
+                Tên khoản:
               </label>
               <input
                 type="text"
-                placeholder={type === "expense" ? "Ví dụ: Ăn trưa, Đổ xăng, Mua áo..." : "Ví dụ: Tiền lương, Làm thêm, Thưởng..."}
+                placeholder={type === "expense" ? "Ăn trưa, đổ xăng, mua sắm..." : "Lương, thưởng, phụ cấp..."}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-medium outline-none focus:border-indigo-500 text-slate-900 transition-colors shadow-xs"
               />
             </div>
 
-            {/* Ô nhập số tiền thông minh (Nhận diện cả số và chữ k, tr, ty...) */}
+            {/* Ô nhập số tiền thông minh */}
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs font-bold text-slate-600">
-                  Số tiền (Nhập chữ & số: 19k, 1tr5, 3tr450k, 1ty):
+                  Số tiền:
                 </label>
                 {amount && (
                   <button
@@ -267,7 +267,7 @@ export default function QuickAddForm({
                     onClick={() => setAmount("")}
                     className="text-[11px] text-slate-400 hover:text-slate-600 font-semibold"
                   >
-                    Xóa nhập lại
+                    Xóa
                   </button>
                 )}
               </div>
@@ -275,7 +275,7 @@ export default function QuickAddForm({
               <div className="relative">
                 <input
                   type="text"
-                  placeholder="Gõ ví dụ: 19k, 1tr5, 3tr450k, 1ty hoặc 50000"
+                  placeholder="Ví dụ: 50k, 1tr5, 20000..."
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   className="w-full bg-white border border-slate-200 rounded-xl pl-3.5 pr-10 py-2.5 text-sm font-bold outline-none focus:border-indigo-500 text-slate-900 transition-colors shadow-xs placeholder:text-slate-300 placeholder:font-normal"
@@ -287,46 +287,46 @@ export default function QuickAddForm({
                 )}
               </div>
 
-              {/* Hàng nút bấm nhanh hậu tố k, tr, ty, 000 giải quyết tiện lợi trên bàn phím điện thoại */}
+              {/* Hàng nút bấm nhanh hậu tố k, tr, ty, 000 */}
               <div className="flex items-center gap-1.5 mt-2 overflow-x-auto pb-1 scrollbar-none text-xs">
                 <span className="text-[11px] text-slate-400 shrink-0 font-medium mr-0.5">
-                  Bấm nhanh:
+                  Gợi ý:
                 </span>
                 <button
                   type="button"
                   onClick={() => handleQuickSuffix("k")}
                   className="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold border border-indigo-100 transition-colors shrink-0"
-                  title="Thêm đơn vị nghìn (k)"
+                  title="Nghìn (k)"
                 >
-                  +k (nghìn)
+                  +k
                 </button>
                 <button
                   type="button"
                   onClick={() => handleQuickSuffix("tr")}
                   className="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 font-extrabold border border-purple-100 transition-colors shrink-0"
-                  title="Thêm đơn vị triệu (tr)"
+                  title="Triệu (tr)"
                 >
-                  +tr (triệu)
+                  +tr
                 </button>
                 <button
                   type="button"
                   onClick={() => handleQuickSuffix("ty")}
                   className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 font-extrabold border border-amber-100 transition-colors shrink-0"
-                  title="Thêm đơn vị tỷ (ty)"
+                  title="Tỷ (ty)"
                 >
-                  +ty (tỷ)
+                  +ty
                 </button>
                 <button
                   type="button"
                   onClick={() => handleQuickSuffix("000")}
                   className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold border border-slate-200 transition-colors shrink-0 font-mono"
-                  title="Thêm 3 số 0"
+                  title="Thêm 000"
                 >
                   +000
                 </button>
               </div>
 
-              {/* Hộp xem trước số tiền quy đổi thời gian thực - Chống nhầm số 0 tuyệt đối */}
+              {/* Hộp xem trước số tiền quy đổi thời gian thực */}
               {parsedAmount > 0 && (
                 <div
                   className={`mt-2 p-2.5 rounded-xl border flex items-center justify-between text-xs transition-all ${
@@ -335,19 +335,12 @@ export default function QuickAddForm({
                       : "bg-emerald-50/90 border-emerald-200 text-emerald-900"
                   }`}
                 >
-                  <div>
-                    <span className="text-[10px] block font-bold uppercase tracking-wider opacity-70">
-                      Hệ thống hiểu là:
-                    </span>
-                    <span className="font-black text-sm sm:text-base">
-                      {formatRawVND(parsedAmount)}
-                    </span>
-                  </div>
-                  <div className="text-right">
-                    <span className="inline-block px-2 py-0.5 rounded-md bg-white font-bold text-[11px] border border-black/5 shadow-2xs">
-                      {amountWords}
-                    </span>
-                  </div>
+                  <span className="font-black text-sm sm:text-base">
+                    {formatRawVND(parsedAmount)}
+                  </span>
+                  <span className="inline-block px-2 py-0.5 rounded-md bg-white font-bold text-[11px] border border-black/5 shadow-2xs">
+                    {amountWords}
+                  </span>
                 </div>
               )}
             </div>
@@ -358,7 +351,7 @@ export default function QuickAddForm({
             <div className="flex items-center justify-between mb-1.5">
               <label className="text-xs font-bold text-slate-600 flex items-center gap-1">
                 <Tag className="w-3.5 h-3.5 text-indigo-500" />
-                <span>Chọn danh mục phù hợp:</span>
+                <span>Danh mục:</span>
               </label>
               {onOpenCategoryManager && (
                 <button
@@ -367,7 +360,7 @@ export default function QuickAddForm({
                   className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 px-1.5 py-0.5 rounded-md hover:bg-indigo-50 transition-colors"
                 >
                   <Plus className="w-3 h-3" />
-                  <span>Tùy chỉnh danh mục</span>
+                  <span>Tùy chỉnh</span>
                 </button>
               )}
             </div>
@@ -409,7 +402,7 @@ export default function QuickAddForm({
               <FileText className="w-4 h-4 text-slate-400 shrink-0" />
               <input
                 type="text"
-                placeholder="Ghi chú thêm (không bắt buộc)"
+                placeholder="Ghi chú (tùy chọn)"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 className="bg-transparent outline-none w-full text-slate-700 font-medium placeholder:text-slate-400"
@@ -430,9 +423,9 @@ export default function QuickAddForm({
             <span>
               {isSubmitting
                 ? "Đang lưu..."
-                : `Xong - Lưu Khoản ${type === "expense" ? "Chi" : "Thu"} (${
-                    parsedAmount > 0 ? formatRawVND(parsedAmount) : ""
-                  })`}
+                : `Lưu Khoản ${type === "expense" ? "Chi" : "Thu"}${
+                    parsedAmount > 0 ? ` (${formatRawVND(parsedAmount)})` : ""
+                  }`}
             </span>
           </button>
         </form>

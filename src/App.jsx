@@ -295,7 +295,7 @@ export default function App() {
             }`}
           >
             <PieChart className="w-3.5 h-3.5" />
-            <span>Tổng Quan & Ghi Chép</span>
+            <span>Tổng Quan</span>
           </button>
           <button
             onClick={() => setActiveTab("history")}
