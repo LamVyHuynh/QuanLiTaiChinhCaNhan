@@ -29,9 +29,9 @@ export default function App() {
   });
   const [filters, setFilters] = useState({
     search: "",
-    type: "expense", // Mặc định mở Sổ Giao Dịch là hiện Khoản Chi trước
+    type: "all", // Hiển thị đầy đủ các khoản góp vào số dư ví
     category: "Tất cả",
-    period: "month",
+    period: "all",
   });
   const [isLoading, setIsLoading] = useState(true);
   const [initialBalanceSet, setInitialBalanceSet] = useState(false);
@@ -180,6 +180,15 @@ export default function App() {
   const handleDeleteTransaction = async (id) => {
     if (window.confirm("Bạn có chắc muốn xóa giao dịch này?")) {
       await api.deleteTransaction(id);
+      setInitialBalanceSet(false);
+      await refreshData(filters);
+    }
+  };
+
+  // Xóa toàn bộ giao dịch để đưa ví về 0đ
+  const handleClearAllTransactions = async () => {
+    if (window.confirm("Xóa toàn bộ giao dịch để đưa số dư ví về 0đ?")) {
+      await api.clearTransactions();
       setInitialBalanceSet(false);
       await refreshData(filters);
     }
@@ -351,6 +360,7 @@ export default function App() {
             <TransactionList
               transactions={transactions}
               onDeleteTransaction={handleDeleteTransaction}
+              onClearAllTransactions={handleClearAllTransactions}
               isLoading={isLoading}
             />
           </>

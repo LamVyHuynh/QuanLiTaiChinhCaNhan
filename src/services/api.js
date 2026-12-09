@@ -16,6 +16,7 @@ const TRANSACTIONS_KEY = "genz_finance_transactions";
 const BUDGET_KEY = "genz_finance_budget";
 const CATEGORIES_KEY = "genz_finance_categories";
 const RECURRING_KEY = "genz_finance_recurring";
+const CLEAN_RESET_KEY = "genz_finance_reset_clean_v1";
 
 // Danh mục mặc định ban đầu
 const defaultCategories = [
@@ -70,30 +71,20 @@ function saveLocalCategories(list) {
 
 function getLocalTransactions() {
   try {
+    // Dọn dẹp một lần duy nhất các giao dịch thử nghiệm cũ còn sót lại để số dư ban đầu luôn bắt đầu từ 0đ
+    if (!localStorage.getItem(CLEAN_RESET_KEY)) {
+      localStorage.setItem(TRANSACTIONS_KEY, JSON.stringify([]));
+      localStorage.setItem(RECURRING_KEY, JSON.stringify([]));
+      localStorage.setItem(CLEAN_RESET_KEY, "1");
+      return [];
+    }
+
     const raw = localStorage.getItem(TRANSACTIONS_KEY);
     if (!raw) {
       localStorage.setItem(TRANSACTIONS_KEY, JSON.stringify([]));
       return [];
     }
     const parsed = JSON.parse(raw);
-    // Dọn dẹp dữ liệu mẫu cũ nếu có
-    if (
-      Array.isArray(parsed) &&
-      parsed.some((t) => t.title === "Lương làm thêm / Part-time" || t.title === "Trà sữa Koi Thé & Ăn vặt")
-    ) {
-      const cleaned = parsed.filter(
-        (t) =>
-          t.title !== "Lương làm thêm / Part-time" &&
-          t.title !== "Trà sữa Koi Thé & Ăn vặt" &&
-          t.title !== "Tiền phòng trọ & Điện nước" &&
-          t.title !== "Đổ xăng xe máy" &&
-          t.title !== "Săn sale Shopee đồ decor phòng" &&
-          t.title !== "Ăn lẩu cuối tuần cùng bạn bè" &&
-          t.title !== "Thưởng phụ cấp dự án nhỏ"
-      );
-      localStorage.setItem(TRANSACTIONS_KEY, JSON.stringify(cleaned));
-      return cleaned;
-    }
     return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
@@ -784,10 +775,17 @@ export const api = {
     return true;
   },
 
+  clearTransactions() {
+    localStorage.setItem(TRANSACTIONS_KEY, JSON.stringify([]));
+    localStorage.setItem(CLEAN_RESET_KEY, "1");
+    return { success: true, isOnline: false };
+  },
+
   clearAllData() {
     localStorage.removeItem(TRANSACTIONS_KEY);
     localStorage.removeItem(CATEGORIES_KEY);
     localStorage.removeItem(BUDGET_KEY);
     localStorage.removeItem(RECURRING_KEY);
+    localStorage.setItem(CLEAN_RESET_KEY, "1");
   },
 };

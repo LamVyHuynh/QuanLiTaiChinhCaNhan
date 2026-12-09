@@ -30,7 +30,12 @@ const getCategoryIcon = (category, type) => {
   }
 };
 
-export default function TransactionList({ transactions, onDeleteTransaction, isLoading }) {
+export default function TransactionList({
+  transactions,
+  onDeleteTransaction,
+  onClearAllTransactions,
+  isLoading,
+}) {
   const formatDate = (dateStr) => {
     if (!dateStr) return "";
     const [y, m, d] = dateStr.split("-");
@@ -46,6 +51,16 @@ export default function TransactionList({ transactions, onDeleteTransaction, isL
             {transactions.length}
           </span>
         </h3>
+
+        {onClearAllTransactions && transactions.length > 0 && (
+          <button
+            type="button"
+            onClick={onClearAllTransactions}
+            className="text-[11px] font-bold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2 py-1 rounded-lg transition-colors"
+          >
+            Xóa tất cả
+          </button>
+        )}
       </div>
 
       {isLoading ? (
